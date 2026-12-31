@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sổ Quán Ăn" />
+  <meta name="theme-color" content="#22576D" />
+  <title>Sổ Quán Ăn AI</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=21" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- CẢNH BÁO TRÌNH DUYỆT TẠM (ZALO / FACEBOOK / MESSENGER) -->
+  <div id="inAppBanner" class="inapp-banner hidden no-print">
+    <span>Bạn đang mở trong trình duyệt tạm (Zalo/Facebook) — hãy <strong>Đăng nhập Cloud</strong> hoặc bấm <strong>... → Mở bằng Safari/Chrome</strong> để không mất dữ liệu!</span>
+    <button type="button" id="btnCloseInAppBanner" aria-label="Đóng">×</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.svg" alt="Sổ Quán Ăn AI" class="brand-logo" />
+        <div>
+          <div class="brand-name" id="businessEyebrow">Quán Ăn & Homestay</div>
+          <h1 class="page-title" id="pageTitle">Sổ thu chi</h1>
+        </div>
+      </div>
+
+      <!-- Desktop / iPad inline nav (Duotone Filled SVG Icons) -->
+      <nav class="desktop-nav no-print" aria-label="Điều hướng">
+        <button class="dnav-btn active" data-tab="ledger">
+          <svg class="ic-fill" viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="18" rx="4" fill="currentColor" opacity="0.22"/>
+            <path d="M8 8h8a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2zm0 4h8a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2z" fill="currentColor"/>
+          </svg>
+          Sổ thu chi
+        </button>
+        <button class="dnav-btn" data-tab="charts">
+          <svg class="ic-fill" viewBox="0 0 24 24">
+            <rect x="3" y="12" width="4.5" height="9" rx="2" fill="currentColor" opacity="0.35"/>
+            <rect x="9.75" y="7" width="4.5" height="14" rx="2" fill="currentColor" opacity="0.65"/>
+            <rect x="16.5" y="3" width="4.5" height="18" rx="2" fill="currentColor"/>
+          </svg>
+          Biểu đồ
+        </button>
+        <button class="dnav-btn" data-tab="fixed">
+          <svg class="ic-fill" viewBox="0 0 24 24">
+            <path d="M12 2.5L21 7.2 12 12 3 7.2 12 2.5z" fill="currentColor"/>
+            <path d="M3 12l9 4.8 9-4.8v2.6l-9 4.8-9-4.8V12z" fill="currentColor" opacity="0.48"/>
+            <path d="M3 16.5l9 4.8 9-4.8v2.2L12 23.5 3 18.7v-2.2z" fill="currentColor" opacity="0.25"/>
+          </svg>
+          Cố định & CAPEX
+        </button>
+        <button class="dnav-btn" data-tab="backup">
+          <svg class="ic-fill" viewBox="0 0 24 24">
+            <path d="M7 19h10.5a4.5 4.5 0 0 0 .9-8.91A6 6 0 0 0 6.5 9.1 4.5 4.5 0 0 0 7 19z" fill="currentColor" opacity="0.28"/>
+            <path d="M12 10a1 1 0 0 1 1 1v3.59l1.3-1.3a1 1 0 1 1 1.4 1.42l-3 3a1 1 0 0 1-1.4 0l-3-3a1 1 0 1 1 1.4-1.42l1.3 1.3V11a1 1 0 0 1 1-1z" fill="currentColor"/>
+          </svg>
+          Drive
+        </button>
+      </nav>
+
+      <button class="account-pill no-print" id="btnAccountPill" aria-label="Tài khoản và đồng bộ Cloud">
+        <span class="avatar-dot" id="accountAvatar">Q</span>
+        <span id="accountLabel">Đăng nhập</span>
+        <span class="sync-dot" id="cloudSyncDot" title="Trạng thái đồng bộ Cloud"></span>
+      </button>
+    </header>
+
+    <!-- TAB 1: SỔ THU CHI (WISE / MONZO EXPRESSIVE) -->
+    <main id="tab-ledger" class="tab-view active">
+      <div class="ledger-grid">
+        <div class="ledger-left">
+          <section class="expressive-hero">
+            <div class="hero-row-top">
+              <span class="label-with-info">
+                <span class="hero-kicker" id="heroPeriodLabel">Lãi thực chất tháng này</span>
+                <button type="button" class="info-btn" data-info="profit_mode" aria-label="Giải thích chế độ Lãi thực chất và Dòng tiền">i</button>
+              </span>
+              <div class="mode-toggle" role="group" aria-label="Chế độ kế toán">
+                <button class="seg-btn active" data-acc-mode="amortized">Phân bổ</button>
+                <button class="seg-btn" data-acc-mode="cash">Dòng tiền</button>
+              </div>
+            </div>
+
+            <div class="hero-figure num" id="heroProfit">0 ₫</div>
+
+            <div class="hero-pair">
+              <div class="pair-item">
+                <span>Thu vào</span>
+                <strong class="num income-txt" id="kpiIncome">0 ₫</strong>
+              </div>
+              <div class="pair-divider"></div>
+              <div class="pair-item">
+                <span>Chi ra</span>
+                <strong class="num expense-txt" id="kpiExpense">0 ₫</strong>
+              </div>
+            </div>
+
+            <!-- 2 Nút Pill chạm lớn + Quét sổ hàng loạt -->
+            <div class="cta-pair">
+              <button class="big-cta cyan" id="btnQuickIncome">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Ghi Thu
+              </button>
+              <button class="big-cta coral" id="btnQuickExpense">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+                Ghi Chi
+              </button>
+            </div>
+            <button class="big-cta soft-cyan full-scan-btn" id="btnOpenScanModal">
+              <svg class="ic-fill sm" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" opacity="0.22"/>
+                <path d="M7 9a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1zm0 4a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1zm0 4a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1z" fill="currentColor"/>
+              </svg>
+              Quét sổ giấy bằng AI
+            </button>
+          </section>
+
+          <!-- Thanh Điểm hòa vốn TUẦN / THÁNG + Animated Cashflow Wave -->
+          <section class="breakeven-strip">
+            <svg class="wave-bg" viewBox="0 0 360 110" fill="none" preserveAspectRatio="none" aria-hidden="true">
+              <path class="wave-path" d="M-10 82 C 70 82, 110 26, 190 48 C 260 66, 300 22, 370 32" stroke="#22576D" stroke-opacity="0.12" stroke-width="9" stroke-linecap="round"/>
+              <circle class="wave-dot" cx="190" cy="48" r="6" fill="#F0A28C"/>
+            </svg>
+            <div class="strip-main">
+              <div class="strip-top-row">
+                <span class="label-with-info">
+                  <span class="strip-label" id="breakEvenStripLabel">TIẾN ĐỘ HÒA VỐN THÁNG NÀY</span>
+                  <button type="button" class="info-btn" data-info="breakeven" aria-label="Giải thích Điểm hòa vốn">i</button>
+                </span>
+                <div class="mini-seg" role="group" aria-label="Kỳ hòa vốn">
+                  <button type="button" class="mseg-btn" data-be-period="week">Tuần</button>
+                  <button type="button" class="mseg-btn active" data-be-period="month">Tháng</button>
+                </div>
+              </div>
+              <div class="strip-val num" id="kpiBreakEven">0 ₫</div>
+              <div class="tier-sub num" id="beTierBreakdown"></div>
+              <div class="be-bar-track"><div class="be-bar-fill" id="beProgressFill" style="width:0%"></div></div>
+              <div class="strip-bottom-row">
+                <span class="small muted num" id="beProgressMeta">Đã thu 0 ₫ • 0% mốc hòa vốn</span>
+                <button class="pill-btn primary sm" id="btnOpenDailySheet">
+                  <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                  Chốt sổ ngày
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="ledger-right">
+          <section class="day-bar">
+            <button class="icon-chip" id="btnPrevDay" aria-label="Ngày trước">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <input type="date" id="datePicker" class="date-input num" />
+            <button class="icon-chip" id="btnNextDay" aria-label="Ngày sau">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <button class="pill-btn tonal sm" id="btnToggleAllDays">Tất cả</button>
+          </section>
+
+          <div class="section-head">
+            <span id="ledgerListHeading">GIAO DỊCH</span>
+            <span class="muted small" id="ledgerCountBadge"></span>
+          </div>
+
+          <section id="ledgerList" class="tx-group"></section>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: BIỂU ĐỒ & BÁO CÁO -->
+    <main id="tab-charts" class="tab-view">
+      <div class="export-bar no-print">
+        <button class="pill-btn primary" id="btnExportPng">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          Xuất ảnh PNG
+        </button>
+        <button class="pill-btn soft" id="btnExportPdf">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          Báo cáo PDF
+        </button>
+        <button class="pill-btn tonal" id="btnExportCsv">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M9 10v9"/></svg>
+          Xuất Excel (.csv)
+        </button>
+      </div>
+
+      <div id="chartsCaptureArea" class="charts-grid">
+        <!-- 1. Lũy kế Doanh thu vs Mốc Hòa vốn (Tuần / Tháng) — Full Width Hero Chart -->
+        <section class="card chart-wide">
+          <div class="card-head">
+            <div>
+              <h2>Lũy kế Doanh thu & Điểm hòa vốn</h2>
+              <p>Đo theo tuần/tháng để tránh nhiễu ngày vắng – ngày đông khách</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="mini-seg" role="group">
+                <button type="button" class="mseg-btn" data-be-period="week">Tuần này</button>
+                <button type="button" class="mseg-btn active" data-be-period="month">Tháng này</button>
+              </div>
+              <span class="badge cyan" id="beBadge">0% hòa vốn</span>
+            </div>
+          </div>
+          <canvas id="areaCanvas" height="215"></canvas>
+        </section>
+
+        <!-- 2. So sánh Thu vs Chi 4 Tuần gần nhất -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Thu & Chi 4 tuần gần nhất</h2>
+              <p>Cột xanh Cyan (Thu), cột cam Coral (Chi) & đường hòa vốn tuần</p>
+            </div>
+            <span class="badge cyan">Theo tuần</span>
+          </div>
+          <canvas id="weeklyCanvas" height="190"></canvas>
+        </section>
+
+        <!-- 3. Thác nước Lãi / Lỗ (Waterfall) -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="label-with-info">Thác nước Lãi / Lỗ <button type="button" class="info-btn" data-info="waterfall" aria-label="Giải thích biểu đồ Thác nước">i</button></h2>
+              <p>Doanh thu trừ nguyên liệu, cố định & CAPEX ra lãi thực</p>
+            </div>
+            <span class="badge cyan" id="wfBadge">Tháng này</span>
+          </div>
+          <div id="waterfallChart" class="waterfall-wrap"></div>
+        </section>
+
+        <!-- 4. Cơ cấu dòng tiền tháng (Donut SVG mượt) -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Cơ cấu dòng tiền tháng</h2>
+              <p>Tỷ trọng các nhóm thu & chi phí chính</p>
+            </div>
+          </div>
+          <div id="donutChartWrap" class="donut-wrap"></div>
+        </section>
+
+        <!-- 4B. Biểu đồ Pie Cơ cấu Chi Nguyên liệu quán -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Chi Nguyên liệu theo loại</h2>
+              <p>Phân tách tỷ trọng Cà phê, Sữa, Dầu/Gia vị, Thịt, Rau củ...</p>
+            </div>
+            <span class="badge coral" id="ingPieTotalBadge">0 ₫</span>
+          </div>
+          <div id="ingredientPieWrap" class="donut-wrap"></div>
+        </section>
+
+        <!-- 4C. Theo dõi Chu kỳ Refill Nguyên liệu -->
+        <section class="card chart-wide">
+          <div class="card-head">
+            <div>
+              <h2 class="label-with-info">Chu kỳ Refill nguyên liệu <button type="button" class="info-btn" data-info="refill_cycle" aria-label="Giải thích chu kỳ refill">i</button></h2>
+              <p>Tự ước tính từng nguyên liệu dùng được bao lâu theo số lượng (chai/kg/hộp) & nhắc khi sắp hết</p>
+            </div>
+            <button type="button" class="pill-btn soft sm" id="btnQuickAddIngredient">+ Nhập nguyên liệu</button>
+          </div>
+          <div id="refillTrackerList" class="refill-grid"></div>
+        </section>
+
+        <!-- 5. Bản đồ nhiệt Lịch tháng -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 id="heatmapTitle">Bản đồ nhiệt tháng</h2>
+              <p>Chạm từng ô ngày để xem Thu – Chi chi tiết</p>
+            </div>
+          </div>
+          <div class="hm-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+          <div id="heatmapGrid" class="heatmap-grid"></div>
+          <div id="heatmapDetail" class="heatmap-detail num">Chọn một ngày để xem chi tiết.</div>
+        </section>
+
+        <!-- 6. Dự phóng Định phí & Hòa vốn 12 tháng (T1 -> T12) -->
+        <section class="card chart-wide">
+          <div class="card-head">
+            <div>
+              <h2 id="forecastChartTabTitle">Dự phóng Định phí & Hòa vốn 12 tháng</h2>
+              <p>Thấy rõ tháng nào hết kỳ trả trước hoặc hết khấu hao CAPEX để nhẹ gánh</p>
+            </div>
+            <div class="legend-inline">
+              <span><i class="ldot" style="background:#184A5E"></i>Cố định</span>
+              <span><i class="ldot" style="background:#7EC4E6"></i>Trả trước</span>
+              <span><i class="ldot" style="background:#F0A28C"></i>CAPEX</span>
+            </div>
+          </div>
+          <canvas id="forecastChartTabCanvas" height="195"></canvas>
+        </section>
+
+        <!-- 7. Top món sinh lời cao nhất -->
+        <section class="card chart-wide">
+          <div class="card-head">
+            <div>
+              <h2>Top món / dịch vụ sinh lời cao nhất</h2>
+              <p>Xếp hạng đóng góp doanh thu cao nhất</p>
+            </div>
+          </div>
+          <div id="topItemsChart" class="top-items-wrap"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: CHI CỐ ĐỊNH & TRẢ TRƯỚC -->
+    <main id="tab-fixed" class="tab-view">
+      <section class="expressive-hero">
+        <div class="label-with-info">
+          <span class="hero-kicker">CHI CỐ ĐỊNH & PHÂN BỔ THÁNG NÀY</span>
+          <button type="button" class="info-btn" data-info="fixed_monthly" aria-label="Giải thích Chi cố định và Phân bổ tháng">i</button>
+        </div>
+        <div class="hero-figure num" id="fixedMonthlyTotal">0 ₫</div>
+        <div class="tier-sub num" id="fixedTierSub" style="margin:-14px 0 16px;"></div>
+        <div class="hero-pair">
+          <div class="pair-item">
+            <span class="label-with-info">Hòa vốn / tuần <button type="button" class="info-btn sm" data-info="breakeven" aria-label="Giải thích Hòa vốn tuần">i</button></span>
+            <strong class="num expense-txt" id="fixedDailyBreakEven">0 ₫</strong>
+          </div>
+          <div class="pair-divider"></div>
+          <div class="pair-item">
+            <span class="label-with-info">Giá trị chưa phân bổ <button type="button" class="info-btn sm" data-info="prepaid_left" aria-label="Giải thích Giá trị chưa phân bổ">i</button></span>
+            <strong class="num income-txt" id="fixedPrepaidLeft">0 ₫</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Biểu đồ dự phóng định phí 12 tháng ngay trong tab Cố định -->
+      <section class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <div>
+            <h2 id="forecastFixedTitle">Lộ trình định phí 12 tháng</h2>
+            <p>Các cột tự giảm xuống khi hết kỳ trả trước, hết khấu hao máy hoặc hết ca thời vụ</p>
+          </div>
+          <div class="legend-inline">
+            <span><i class="ldot" style="background:#184A5E"></i>Cố định</span>
+            <span><i class="ldot" style="background:#7EC4E6"></i>Trả trước</span>
+            <span><i class="ldot" style="background:#F0A28C"></i>CAPEX</span>
+          </div>
+        </div>
+        <canvas id="forecastFixedCanvas" height="185"></canvas>
+      </section>
+
+      <div class="preset-row">
+        <button class="chip-btn" data-preset="rent3">
+          <svg class="ic-fill sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4" fill="currentColor" opacity="0.22"/><path d="M3 10h18v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-7z" fill="currentColor"/></svg>
+          Tiền nhà 3T
+        </button>
+        <button class="chip-btn" data-preset="rent6">
+          <svg class="ic-fill sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4" fill="currentColor" opacity="0.22"/><path d="M3 10h18v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-7z" fill="currentColor"/></svg>
+          Tiền nhà 6T
+        </button>
+        <button class="chip-btn" data-preset="rent12">
+          <svg class="ic-fill sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4" fill="currentColor" opacity="0.22"/><path d="M3 10h18v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-7z" fill="currentColor"/></svg>
+          Tiền nhà 1 năm
+        </button>
+        <button class="chip-btn" data-preset="staff">
+          <svg class="ic-fill sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="currentColor"/><path d="M4 20a8 8 0 0 1 16 0H4z" fill="currentColor" opacity="0.3"/></svg>
+          Lương nhân viên
+        </button>
+        <button class="chip-btn capex-chip" data-preset="espresso">
+          <svg class="ic-fill sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor" opacity="0.22"/><path d="M8 9h8v5a4 4 0 0 1-8 0V9z" fill="currentColor"/></svg>
+          CAPEX: Máy pha cà phê (36T)
+        </button>
+        <button class="chip-btn capex-chip" data-preset="fridge">
+          <svg class="ic-fill sm" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3.5" fill="currentColor" opacity="0.24"/><path d="M5 10h14v7.5A3.5 3.5 0 0 1 15.5 21h-7A3.5 3.5 0 0 1 5 17.5V10z" fill="currentColor"/></svg>
+          CAPEX: Tủ lạnh / Bếp (36T)
+        </button>
+        <button class="chip-btn capex-chip" data-preset="decor">
+          <svg class="ic-fill sm" viewBox="0 0 24 24"><path d="M12 2.5L21 7.2 12 12 3 7.2 12 2.5z" fill="currentColor"/><path d="M3 12l9 4.8 9-4.8v3.5l-9 4.8-9-4.8V12z" fill="currentColor" opacity="0.35"/></svg>
+          CAPEX: Sửa chữa / Decor (24T)
+        </button>
+      </div>
+
+      <div class="section-head">
+        <span>DANH SÁCH KHOẢN CỐ ĐỊNH</span>
+        <button class="link-btn" id="btnAddFixed">+ Thêm khoản mới</button>
+      </div>
+
+      <section id="fixedList" class="card-list"></section>
+    </main>
+
+    <!-- TAB 4: TÀI KHOẢN CLOUD (SUPABASE) & SAO LƯU GOOGLE DRIVE -->
+    <main id="tab-backup" class="tab-view">
+      <div class="backup-grid">
+        <!-- HƯỚNG A: SUPABASE CLOUD AUTO-SYNC (CHỐNG MẤT DỮ LIỆU 100%) -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Đồng bộ Cloud Tài khoản (Supabase — 0đ)</h2>
+              <p>Tự động lưu mọi giao dịch lên mây — không bao giờ mất dù mở từ Zalo hay đổi máy</p>
+            </div>
+            <span class="badge cyan" id="cloudStatusBadge">Chưa bật</span>
+          </div>
+
+          <div id="cloudAuthLoggedIn" class="key-ready-pill hidden">
+            <span class="kr-left">
+              <span class="kr-dot"></span>
+              <strong id="cloudUserEmailLabel">Đã đăng nhập Cloud</strong>
+            </span>
+            <button type="button" class="link-btn" id="btnCloudSyncNow">Đồng bộ ngay</button>
+          </div>
+
+          <div class="drive-box" style="margin-bottom:14px;">
+            <h3>1. Cấu hình Supabase Project (Làm 1 lần)</h3>
+            <p class="muted small">Miễn phí 500 MB DB + 50.000 user/tháng tại <a href="https://supabase.com" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700;">supabase.com</a>.</p>
+            <input type="text" id="sbUrlInput" class="text-input" placeholder="Project URL: https://xxxxx.supabase.co" />
+            <input type="password" id="sbKeyInput" class="text-input" placeholder="Publishable / Anon Key (eyJ... hoặc sb_publishable_...)" />
+            <div class="row-gap">
+              <button class="pill-btn primary sm" id="btnSaveSupabaseConfig">Lưu cấu hình Cloud</button>
+              <button class="pill-btn soft sm" id="btnCopySupabaseSql">Copy SQL tạo bảng</button>
+            </div>
+            <details class="oauth-guide">
+              <summary>Hướng dẫn bật Cloud Supabase miễn phí (2 phút)</summary>
+              <ol class="oauth-steps">
+                <li>Vào <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a> → <strong>New Project</strong> (Free plan).</li>
+                <li>Bấm nút <strong>Copy SQL tạo bảng</strong> ở trên → vào <strong>SQL Editor</strong> trên Supabase → dán và bấm <strong>Run</strong> (tạo bảng <code>user_ledgers</code> có bảo mật RLS).</li>
+                <li>Vào <strong>Project Settings → API</strong> → copy <strong>Project URL</strong> &amp; <strong>anon public key</strong> dán vào 2 ô trên → bấm <strong>Lưu cấu hình Cloud</strong>.</li>
+                <li>Bấm nút <strong>Đăng nhập</strong> góc trên phải để tạo tài khoản Email/Mật khẩu — từ đó mọi dữ liệu tự động lưu lên mây 100%!</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- HƯỚNG B: GOOGLE DRIVE AUTO-SYNC & FILE BACKUP (.json) -->
+          <div class="drive-box">
+            <h3>2. Backup dự phòng Google Drive & File (.json)</h3>
+            <div class="backup-actions" style="margin:10px 0 12px;">
+              <button class="big-cta cyan" id="btnExportJson">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Tải file Backup (.json)
+              </button>
+              <label class="big-cta soft-cyan file-btn">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Khôi phục từ file (.json)
+                <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+              </label>
+            </div>
+
+            <input type="text" id="googleClientIdInput" class="text-input" placeholder="Google OAuth Client ID: 123456-abc...apps.googleusercontent.com" />
+            <label class="checkbox-row" style="margin:4px 0 10px;">
+              <input type="checkbox" id="driveAutoBackupToggle" />
+              <span><strong>Auto-Sync Drive:</strong> Tự đẩy ngầm file backup lên Google Drive mỗi khi bấm Lưu (sau khi đã kết nối)</span>
+            </label>
+            <div class="row-gap">
+              <button class="pill-btn tonal sm" id="btnSaveClientId">Lưu Client ID</button>
+              <button class="pill-btn primary sm" id="btnDriveUpload">Đẩy lên Drive</button>
+              <button class="pill-btn soft sm" id="btnDriveDownload">Tải từ Drive</button>
+            </div>
+            <div id="driveStatus" class="muted small" style="margin-top:8px;"></div>
+
+            <details class="oauth-guide">
+              <summary>Cách lấy OAuth Client ID chuẩn (tránh lỗi "missing project id")</summary>
+              <ol class="oauth-steps">
+                <li>
+                  Mở <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Cloud → Bật Google Drive API</a> (chọn/tạo 1 Project trước).
+                </li>
+                <li>
+                  Vào <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth consent screen</a> → chọn <strong>External</strong> → thêm <strong>Gmail của bạn</strong> vào <strong>Test users</strong>.
+                </li>
+                <li>
+                  Vào <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials → Create OAuth client ID (Web)</a> → dán Origin này vào <strong>Authorized JavaScript origins</strong>:
+                  <div class="origin-copy-row">
+                    <code id="currentOriginCode">https://luffynguyen.github.io</code>
+                    <button type="button" class="pill-btn soft sm" id="btnCopyOrigin">Copy Origin</button>
+                  </div>
+                </li>
+                <li>Copy chuỗi <code>123456789-xxxx.apps.googleusercontent.com</code> dán vào ô trên rồi bấm <strong>Lưu Client ID</strong>.</li>
+              </ol>
+            </details>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Thông tin quán & Thực đơn</h2>
+              <p>Chọn nhanh tên món & giá khi ghi thu</p>
+            </div>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="businessNameInput" class="text-input" placeholder="Tên quán của bạn" />
+            <button class="pill-btn primary sm" id="btnSaveBusiness">Lưu</button>
+          </div>
+          <div class="row-gap" style="margin-top:10px;">
+            <button class="pill-btn soft sm" id="btnSeedMenu">Nạp 25 món mẫu</button>
+            <button class="pill-btn tonal sm" id="btnAddMenuPrompt">+ Thêm món</button>
+            <button class="pill-btn tonal sm" id="btnReplayIntro">Xem lại hướng dẫn</button>
+          </div>
+          <div id="menuChips" class="menu-chips"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- MOBILE BOTTOM BAR (DUOTONE FILLED SVG ICONS) -->
+    <nav class="mobile-dock no-print" aria-label="Điều hướng chính">
+      <button class="dock-btn active" data-tab="ledger">
+        <svg class="ic-fill" viewBox="0 0 24 24">
+          <rect x="4" y="3" width="16" height="18" rx="4" fill="currentColor" opacity="0.24"/>
+          <path d="M8 8h8a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2zm0 4h8a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2z" fill="currentColor"/>
+        </svg>
+        <span>Sổ</span>
+      </button>
+      <button class="dock-btn" data-tab="charts">
+        <svg class="ic-fill" viewBox="0 0 24 24">
+          <rect x="3" y="12" width="4.5" height="9" rx="2" fill="currentColor" opacity="0.35"/>
+          <rect x="9.75" y="7" width="4.5" height="14" rx="2" fill="currentColor" opacity="0.68"/>
+          <rect x="16.5" y="3" width="4.5" height="18" rx="2" fill="currentColor"/>
+        </svg>
+        <span>Biểu đồ</span>
+      </button>
+      <button class="dock-btn" data-tab="fixed">
+        <svg class="ic-fill" viewBox="0 0 24 24">
+          <path d="M12 2.5L21 7.2 12 12 3 7.2 12 2.5z" fill="currentColor"/>
+          <path d="M3 12l9 4.8 9-4.8v2.6l-9 4.8-9-4.8V12z" fill="currentColor" opacity="0.5"/>
+          <path d="M3 16.5l9 4.8 9-4.8v2.2L12 23.5 3 18.7v-2.2z" fill="currentColor" opacity="0.26"/>
+        </svg>
+        <span>Cố định</span>
+      </button>
+      <button class="dock-btn" data-tab="backup">
+        <svg class="ic-fill" viewBox="0 0 24 24">
+          <path d="M7 19h10.5a4.5 4.5 0 0 0 .9-8.91A6 6 0 0 0 6.5 9.1 4.5 4.5 0 0 0 7 19z" fill="currentColor" opacity="0.3"/>
+          <path d="M12 10a1 1 0 0 1 1 1v3.59l1.3-1.3a1 1 0 1 1 1.4 1.42l-3 3a1 1 0 0 1-1.4 0l-3-3a1 1 0 1 1 1.4-1.42l1.3 1.3V11a1 1 0 0 1 1-1z" fill="currentColor"/>
+        </svg>
+        <span>Drive</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL THÊM GIAO DỊCH -->
+  <div id="txModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h2 id="txModalTitle">Ghi thu / chi mới</h2>
+      <div class="mode-toggle full-width" style="margin:14px 0;">
+        <button class="seg-btn active" data-tx-type="INCOME">Thu vào</button>
+        <button class="seg-btn" data-tx-type="EXPENSE">Chi ra</button>
+      </div>
+      <div id="quickMenuPick" class="menu-chips compact"></div>
+      <label class="field-label">Tên món / Diễn giải</label>
+      <input type="text" id="txTitle" class="text-input" placeholder="VD: Coconut Coffee, Đi chợ sáng..." />
+      <label class="field-label">Số tiền (tự thêm dấu chấm 1.000 — nhập 70 tự hiểu 70.000)</label>
+      <input type="text" id="txAmount" class="text-input num money-input" placeholder="70.000" inputmode="numeric" />
+      <div class="two-col">
+        <div>
+          <label class="field-label">Ngày</label>
+          <input type="date" id="txDate" class="text-input num" />
+        </div>
+        <div>
+          <label class="field-label">Thanh toán</label>
+          <select id="txMethod" class="text-input">
+            <option value="CASH">Tiền mặt</option>
+            <option value="BANK_TRANSFER">Chuyển khoản</option>
+            <option value="EWALLET">Ví điện tử</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Danh mục</label>
+      <select id="txCategory" class="text-input"></select>
+
+      <!-- Chi tiết Nguyên liệu (chỉ hiện khi Chi ra -> Đi chợ / Nguyên liệu) -->
+      <div id="ingredientDetailBox" class="ingredient-box hidden">
+        <div class="ing-box-title">Chi tiết nguyên liệu (để vẽ biểu đồ &amp; tính chu kỳ Refill)</div>
+        <label class="field-label">Loại nguyên liệu</label>
+        <select id="txIngGroup" class="text-input">
+          <option value="COFFEE_TEA">Cà phê, Matcha &amp; Trà</option>
+          <option value="DAIRY">Sữa tươi, Sữa hạt &amp; Kem</option>
+          <option value="OIL_SPICE">Dầu ăn (Olive...) &amp; Gia vị</option>
+          <option value="MEAT_EGG">Thịt, Cá, Bacon &amp; Trứng</option>
+          <option value="PRODUCE">Rau củ &amp; Trái cây</option>
+          <option value="BAKERY_DRY">Bột, Bánh &amp; Đồ khô</option>
+          <option value="BEVERAGE">Đồ uống đóng chai / Bia</option>
+          <option value="OTHER_ING">Nguyên liệu khác</option>
+        </select>
+        <div class="two-col">
+          <div>
+            <label class="field-label">Số lượng mua (VD: 2)</label>
+            <input type="number" id="txIngQty" class="text-input num" placeholder="VD: 2" min="0.1" step="any" inputmode="decimal" />
+          </div>
+          <div>
+            <label class="field-label">Đơn vị tính</label>
+            <select id="txIngUnit" class="text-input">
+              <option value="chai">chai</option>
+              <option value="kg">kg</option>
+              <option value="lít">lít</option>
+              <option value="hộp">hộp</option>
+              <option value="gói">gói</option>
+              <option value="thùng">thùng</option>
+              <option value="bó">bó</option>
+              <option value="quả">quả</option>
+              <option value="cái">cái</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button class="pill-btn tonal sm hidden" id="btnDeleteTxInModal" style="color:var(--coral);">Xóa dòng này</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button class="pill-btn tonal" data-close-modal="txModal">Hủy</button>
+          <button class="pill-btn primary" id="btnSaveTx">Lưu vào sổ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHỐT SỔ NGÀY NHANH -->
+  <div id="dailyModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h2>Chốt sổ nhanh 1 ngày</h2>
+      <p class="muted small" style="margin:4px 0 12px;">Nhập tổng các mục chính trong 30 giây (để trống nếu không phát sinh).</p>
+      <label class="field-label">Ngày chốt sổ</label>
+      <input type="date" id="dailyDate" class="text-input num" />
+      <label class="field-label">Thu bán đồ ăn / nước (Tiền mặt)</label>
+      <input type="text" id="dailyRevCash" class="text-input num money-input" placeholder="1.500.000" inputmode="numeric" />
+      <label class="field-label">Thu chuyển khoản / VietQR</label>
+      <input type="text" id="dailyRevBank" class="text-input num money-input" placeholder="900.000" inputmode="numeric" />
+      <label class="field-label">Thu tiền phòng / Homestay</label>
+      <input type="text" id="dailyRevRoom" class="text-input num money-input" placeholder="850.000" inputmode="numeric" />
+      <label class="field-label">Chi đi chợ / Nguyên liệu</label>
+      <input type="text" id="dailyExpIng" class="text-input num money-input" placeholder="650.000" inputmode="numeric" />
+      <label class="field-label">Chi khác / Điện nước / Đá</label>
+      <input type="text" id="dailyExpOther" class="text-input num money-input" placeholder="120.000" inputmode="numeric" />
+      <div class="modal-actions">
+        <button class="pill-btn tonal" data-close-modal="dailyModal">Hủy</button>
+        <button class="pill-btn primary" id="btnSaveDaily">Lưu chốt sổ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHI CỐ ĐỊNH / TRẢ TRƯỚC / ĐẦU TƯ CAPEX -->
+  <div id="fixedModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h2 id="fixedModalTitle">Thêm chi cố định / CAPEX</h2>
+      <div class="mode-toggle full-width" style="margin:14px 0;">
+        <button class="seg-btn active" data-fixed-kind="PREPAID_AMORTIZED">Trả trước</button>
+        <button class="seg-btn" data-fixed-kind="CAPEX_DEPRECIATION">CAPEX Máy móc</button>
+        <button class="seg-btn" data-fixed-kind="MONTHLY_FIXED">Cố định tháng</button>
+      </div>
+
+      <div id="capexHintBox" class="capex-hint hidden">
+        <strong>Kế toán CAPEX (Khấu hao tài sản):</strong> Máy pha cà phê, tủ lạnh, decor quán không tính lỗ 1 cục tháng đầu — chia khấu hao đều trong 24–60 tháng (có thể trừ giá trị thanh lý dự kiến nếu muốn bán lại máy cũ).
+      </div>
+
+      <label class="field-label">Tên khoản chi / Tài sản</label>
+      <input type="text" id="fixedTitle" class="text-input" placeholder="VD: Tiền thuê nhà 3 tháng, Máy pha cà phê..." />
+      <label class="field-label" id="fixedAmountLabel">Tổng số tiền (VNĐ)</label>
+      <input type="text" id="fixedAmount" class="text-input num money-input" placeholder="60.000.000" inputmode="numeric" />
+
+      <div id="capexSalvageWrap" class="hidden">
+        <label class="field-label">Giá trị thanh lý cuối kỳ (VNĐ — tùy chọn, để 0 nếu khấu hao hết)</label>
+        <input type="text" id="fixedSalvage" class="text-input num money-input" placeholder="0" inputmode="numeric" />
+      </div>
+
+      <div id="fixedMonthsWrap">
+        <div class="slider-head">
+          <label class="field-label" style="margin:0;">Kỳ phân bổ / khấu hao</label>
+          <strong class="slider-badge num" id="fixedMonthsLabel">12 tháng</strong>
+        </div>
+        <input type="range" id="fixedMonthsSlider" class="month-slider" min="1" max="60" value="12" />
+        <div class="quick-months">
+          <button type="button" class="qm-btn" data-qm="3">3T</button>
+          <button type="button" class="qm-btn" data-qm="6">6T</button>
+          <button type="button" class="qm-btn" data-qm="12">12T</button>
+          <button type="button" class="qm-btn" data-qm="24">24T</button>
+          <button type="button" class="qm-btn" data-qm="36">36T</button>
+          <button type="button" class="qm-btn" data-qm="60">60T</button>
+          <input type="number" id="fixedMonths" class="qm-input num" value="12" min="1" max="120" aria-label="Số tháng tùy chỉnh" />
+        </div>
+      </div>
+
+      <label class="field-label">Bắt đầu áp dụng từ ngày / tháng (VD: đóng cho T1–T6 thì chọn T1)</label>
+      <input type="date" id="fixedStartDate" class="text-input num" />
+      <div class="quick-months" style="margin-top:-4px;margin-bottom:12px;">
+        <button type="button" class="qm-btn" data-start-preset="jan">Đầu năm (T1)</button>
+        <button type="button" class="qm-btn" data-start-preset="prev">Tháng trước</button>
+        <button type="button" class="qm-btn" data-start-preset="this">Tháng này</button>
+      </div>
+      <div id="fixedEndDateWrap" class="hidden">
+        <label class="field-label">Áp dụng đến ngày / tháng (tùy chọn — dùng cho nhân sự mùa cao điểm, để trống nếu quanh năm)</label>
+        <input type="date" id="fixedEndDate" class="text-input num" />
+      </div>
+      <div id="fixedPreview" class="preview-box num" style="line-height:1.5;">Phân bổ: 0 ₫ / tháng</div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="fixedAlsoCash" checked />
+        <span>Ghi luôn thực chi vào Sổ Thu Chi hôm nay (tự chống tính trùng ở Lãi/Lỗ phân bổ)</span>
+      </label>
+      <div class="modal-actions">
+        <button class="pill-btn tonal" data-close-modal="fixedModal">Hủy</button>
+        <button class="pill-btn primary" id="btnSaveFixed">Lưu khoản này</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN INTRO & ĐĂNG NHẬP (WISE STYLE) -->
+  <div id="introOverlay" class="intro-overlay hidden" role="dialog" aria-modal="true">
+    <div class="intro-card">
+      <div class="intro-top">
+        <div class="intro-brand">
+          <img src="./icon.svg" alt="Logo" class="brand-logo sm" />
+          <span>Sổ Quán Ăn AI</span>
+        </div>
+        <div class="intro-dots" id="introDots">
+          <span class="idot active"></span>
+          <span class="idot"></span>
+          <span class="idot"></span>
+        </div>
+        <button class="link-btn" id="btnSkipIntro">Bỏ qua</button>
+      </div>
+
+      <!-- STEP 1: CHÀO MỪNG -->
+      <div class="intro-step active" data-intro-step="0">
+        <div class="intro-visual">
+          <div class="v-circle cyan">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 32l9-10 7 6 12-14"/>
+              <circle cx="38" cy="14" r="3" fill="#F0A28C" stroke="none"/>
+            </svg>
+          </div>
+        </div>
+        <h2>Sổ thu chi gọn nhẹ cho chủ quán</h2>
+        <p class="intro-desc">Ghi sổ bán hàng, tự chia tiền nhà 6–12 tháng và xem lãi thực mỗi ngày ngay trên iPhone, iPad và máy tính.</p>
+        <div class="intro-features">
+          <div class="if-item">
+            <span class="if-ic cyan"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            <div><strong>Chốt sổ 30 giây</strong><span>Ghi Thu / Chi 1 chạm, có sẵn thực đơn quán</span></div>
+          </div>
+          <div class="if-item">
+            <span class="if-ic coral"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/></svg></span>
+            <div><strong>Phân bổ tiền nhà & lương</strong><span>Biết chính xác Điểm hòa vốn mỗi ngày</span></div>
+          </div>
+          <div class="if-item">
+            <span class="if-ic cyan"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19h16M7 16V9m5 7V5m5 11v-4"/></svg></span>
+            <div><strong>Biểu đồ & Xuất báo cáo đẹp</strong><span>Xuất ảnh PNG gửi Zalo, PDF và Excel</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: HƯỚNG DẪN 3 BƯỚC -->
+      <div class="intro-step" data-intro-step="1">
+        <div class="intro-visual">
+          <div class="v-circle coral">
+            <svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="10" y="8" width="28" height="32" rx="6"/>
+              <path d="M17 18h14M17 25h14M17 32h8"/>
+            </svg>
+          </div>
+        </div>
+        <h2>3 bước dùng hằng ngày</h2>
+        <p class="intro-desc">Không cần biết kế toán phức tạp — làm đúng 3 bước này là sổ sách luôn rõ ràng:</p>
+        <div class="intro-features">
+          <div class="if-item">
+            <span class="if-num">1</span>
+            <div><strong>Nhập tiền nhà & lương ở tab Cố định</strong><span>Chỉ nhập 1 lần — app tự tính mức hòa vốn ngày</span></div>
+          </div>
+          <div class="if-item">
+            <span class="if-num">2</span>
+            <div><strong>Bấm Ghi Thu / Ghi Chi hoặc Chốt sổ ngày</strong><span>Nhập số tắt như 70 tự hiểu là 70.000 ₫</span></div>
+          </div>
+          <div class="if-item">
+            <span class="if-num">3</span>
+            <div><strong>Cài ra Màn hình chính iPhone / iPad</strong><span>Safari → Chia sẻ → Thêm vào Màn hình chính để dùng offline</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: ĐĂNG NHẬP / TẠO HỒ SƠ CHỦ QUÁN -->
+      <div class="intro-step" data-intro-step="2">
+        <div class="intro-visual">
+          <div class="v-circle cyan">
+            <svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="24" cy="18" r="7"/>
+              <path d="M11 38a13 13 0 0 1 26 0"/>
+            </svg>
+          </div>
+        </div>
+        <h2>Đăng nhập & Lưu dữ liệu quán</h2>
+        <p class="intro-desc">Dữ liệu lưu an toàn trên máy bạn và đồng bộ miễn phí qua Google Drive cá nhân (0đ).</p>
+
+        <label class="field-label">Tên quán / Homestay của bạn</label>
+        <input type="text" id="introBusinessName" class="text-input" placeholder="VD: Tiệm Cà Phê & Homestay Mây" />
+
+        <label class="field-label">Tên chủ quán hoặc Email (để hiển thị tài khoản)</label>
+        <input type="text" id="introUserName" class="text-input" placeholder="VD: Hoàng / quan@gmail.com" />
+
+        <div class="intro-auth-stack">
+          <button class="big-cta cyan" id="btnIntroCompleteLocal">Bắt đầu dùng ngay (Miễn phí)</button>
+          <button class="big-cta soft-cyan" id="btnIntroGoogleLogin">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.4-8.98A6 6 0 0 1 18.2 8 4 4 0 0 1 18 16H7z"/></svg>
+            Đăng nhập & Đồng bộ Google Drive
+          </button>
+        </div>
+      </div>
+
+      <div class="intro-footer" id="introFooter">
+        <button class="pill-btn tonal" id="btnIntroPrev" style="visibility:hidden;">Quay lại</button>
+        <button class="pill-btn primary" id="btnIntroNext">Tiếp theo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TÀI KHOẢN & ĐĂNG NHẬP CLOUD (SUPABASE AUTH + LOCAL) -->
+  <div id="accountModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h2>Tài khoản & Đồng bộ Cloud</h2>
+      <div class="account-summary" id="accountSummaryBox">
+        <div class="avatar-dot lg" id="modalAvatar">Q</div>
+        <div>
+          <strong id="modalAccountName">Chế độ dùng trên máy</strong>
+          <div class="muted small" id="modalAccountSub">Lưu offline • Sao lưu qua Cloud / Google Drive</div>
+        </div>
+      </div>
+
+      <!-- Form Đăng nhập / Đăng ký Supabase Cloud (Email + Mật khẩu) -->
+      <div id="cloudLoginFormBox" class="drive-box" style="margin-bottom:14px;">
+        <h3>Đăng nhập Cloud (Không bao giờ mất dữ liệu)</h3>
+        <p class="muted small" id="cloudLoginHint">Đăng nhập bằng Email &amp; Mật khẩu để tự động đồng bộ giữa iPhone, iPad và Android.</p>
+        <label class="field-label">Email</label>
+        <input type="email" id="cloudEmailInput" class="text-input" placeholder="chuquan@gmail.com" />
+        <label class="field-label">Mật khẩu (tối thiểu 6 ký tự)</label>
+        <input type="password" id="cloudPasswordInput" class="text-input" placeholder="••••••" />
+        <div class="row-gap" style="margin-top:4px;">
+          <button class="pill-btn primary" id="btnCloudSignIn" style="flex:1;">Đăng nhập</button>
+          <button class="pill-btn soft" id="btnCloudSignUp" style="flex:1;">Đăng ký mới</button>
+        </div>
+        <div id="cloudAuthMsg" class="small" style="margin-top:8px;color:var(--cyan);font-weight:700;"></div>
+      </div>
+
+      <label class="field-label">Tên hiển thị chủ quán (tùy chọn)</label>
+      <div class="row-gap" style="margin-top:0;margin-bottom:12px;">
+        <input type="text" id="modalUserInput" class="text-input" placeholder="VD: Hoàng / The Hermit" />
+        <button class="pill-btn tonal sm" id="btnSaveAccountProfile">Lưu tên</button>
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;margin-top:12px;">
+        <button class="link-btn" id="btnModalReplayIntro" style="white-space:nowrap;">Xem hướng dẫn</button>
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+          <button class="pill-btn tonal sm" id="btnSignOutAccount" style="white-space:nowrap;">Đăng xuất</button>
+          <button class="pill-btn tonal sm" data-close-modal="accountModal" style="white-space:nowrap;">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL THÊM / SỬA MÓN & IMPORT MENU (THAY HOÀN TOÀN PROMPT TRÌNH DUYỆT) -->
+  <div id="menuModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h2 id="menuModalTitle">Thêm món vào thực đơn</h2>
+      <div class="mode-toggle full-width" id="menuModeToggle" style="margin:14px 0;">
+        <button class="seg-btn active" data-menu-mode="single">Thêm 1 món</button>
+        <button class="seg-btn" data-menu-mode="bulk">Import nhiều món</button>
+      </div>
+
+      <div id="menuSingleForm">
+        <label class="field-label">Tên món ăn / đồ uống</label>
+        <input type="text" id="menuItemName" class="text-input" placeholder="VD: Coconut Coffee, Bánh chuối..." />
+        <label class="field-label">Giá bán (VNĐ — tự thêm dấu chấm 1.000)</label>
+        <input type="text" id="menuItemPrice" class="text-input num money-input" placeholder="70.000" inputmode="numeric" />
+        <label class="field-label">Nhóm doanh thu</label>
+        <select id="menuItemCategory" class="text-input">
+          <option value="REV_DINE_IN">Đồ ăn / Nước tại quán</option>
+          <option value="REV_TAKEAWAY">Bán mang về</option>
+          <option value="REV_ROOM">Tiền phòng / Homestay</option>
+          <option value="REV_OTHER">Thu khác</option>
+        </select>
+      </div>
+
+      <div id="menuBulkForm" class="hidden">
+        <label class="field-label">Dán danh sách món (mỗi dòng: Tên món - Giá)</label>
+        <textarea id="menuBulkText" class="text-input" rows="6" placeholder="Coconut Coffee - 70&#10;Salt Coffee - 60&#10;Cinnamon Rolls - 50&#10;Banana Cake - 50"></textarea>
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button class="pill-btn tonal sm hidden" id="btnDeleteMenuItem" style="color:var(--coral);">Xóa món</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button class="pill-btn tonal" data-close-modal="menuModal">Hủy</button>
+          <button class="pill-btn primary" id="btnSaveMenuItem">Lưu món</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QUÉT SỔ GIẤY (CÁCH 1: GEMINI 2.5 FLASH TRỰC TIẾP + UNIFIED REVIEW) -->
+  <div id="scanModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:620px;">
+      <div class="sheet-handle"></div>
+      <div class="scan-header-row">
+        <div>
+          <h2>Quét sổ giấy bằng AI</h2>
+          <p class="muted small" style="margin:2px 0 0;">Chụp 1 hoặc nhiều trang sổ — tự tách ngày, bỏ gạch xóa & khớp Thực đơn</p>
+        </div>
+      </div>
+
+      <div class="mode-toggle full-width" style="margin:14px 0;">
+        <button class="seg-btn active" data-scan-mode="vision">Chụp / Chọn ảnh (Gemini AI)</button>
+        <button class="seg-btn" data-scan-mode="text">Dán chữ Zalo / Live Text</button>
+      </div>
+
+      <div class="row-gap" style="margin:0 0 12px;">
+        <button type="button" class="qm-btn active" data-scan-hint="INCOME">Trang toàn THU</button>
+        <button type="button" class="qm-btn" data-scan-hint="EXPENSE">Trang toàn CHI</button>
+        <button type="button" class="qm-btn" data-scan-hint="AUTO">Tự nhận diện</button>
+      </div>
+
+      <!-- TAB 1: CHỤP / CHỌN NHIỀU ẢNH GEMINI VISION (CÁCH 1) -->
+      <div id="scanVisionPane">
+        <!-- Trạng thái gọn khi đã lưu Key (2 chạm là xong) -->
+        <div id="geminiReadyPill" class="key-ready-pill hidden">
+          <span class="kr-left">
+            <span class="kr-dot"></span>
+            <strong>Gemini 2.5 Flash sẵn sàng</strong>
+          </span>
+          <button type="button" class="link-btn" id="btnEditGeminiKey">Đổi Key</button>
+        </div>
+
+        <!-- Khung nhập Key + Hướng dẫn chi tiết 4 bước -->
+        <div id="geminiKeySetupBox" class="key-setup-box">
+          <p class="muted small" style="margin:0 0 8px;">
+            Dán <strong>1 lần duy nhất</strong> Gemini API Key miễn phí (lưu riêng trên máy bạn, không qua server trung gian):
+          </p>
+          <div class="row-gap" style="margin:0;">
+            <input type="password" id="scanGeminiKey" class="text-input" placeholder="Dán API Key (AIza...) vào đây" />
+            <button type="button" class="pill-btn primary sm" id="btnSaveGeminiKey">Lưu & Kiểm tra</button>
+          </div>
+          <details class="oauth-guide" style="margin-top:10px;">
+            <summary>Hướng dẫn lấy Gemini API Key miễn phí (30 giây)</summary>
+            <ol class="oauth-steps">
+              <li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio (aistudio.google.com/apikey)</a> và đăng nhập bằng Gmail.</li>
+              <li>Bấm nút xanh <strong>Create API key</strong> → chọn project có sẵn (hoặc tạo mới) → bấm <strong>Create</strong>.</li>
+              <li>Bấm <strong>Copy</strong> chuỗi mã khóa <em>(thường bắt đầu bằng <code>AIza...</code>)</em> rồi dán vào ô bên trên.</li>
+              <li>Bấm <strong>Lưu & Kiểm tra</strong> — khi hiện chấm xanh <strong>Gemini 2.5 Flash sẵn sàng</strong> là các lần sau chỉ cần chụp ảnh quét luôn!</li>
+            </ol>
+          </details>
+        </div>
+
+        <label class="scan-dropzone" id="scanDropzone">
+          <div class="sd-icon">
+            <svg class="ic-fill" viewBox="0 0 24 24">
+              <rect x="2.5" y="5.5" width="19" height="14" rx="4" fill="currentColor" opacity="0.22"/>
+              <path d="M9 4h6l1.5 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5L9 4zm3 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="sd-text">
+            <strong>Chụp ảnh sổ hoặc chọn nhiều ảnh</strong>
+            <span>Hỗ trợ chọn nhiều trang cùng lúc • Tự nén nhẹ trên máy</span>
+          </div>
+          <input type="file" id="scanPhotoInput" accept="image/*" multiple hidden />
+        </label>
+
+        <div id="scanThumbs" class="scan-thumbs hidden"></div>
+        <div id="scanProgressBar" class="scan-progress hidden">
+          <div class="sp-shimmer"></div>
+          <span id="scanStatusMsg">Đang đọc ảnh bằng Gemini 2.5 Flash...</span>
+        </div>
+        <div id="scanErrorMsg" class="small" style="color:var(--coral);font-weight:700;margin-top:6px;"></div>
+      </div>
+
+      <!-- TAB 2: DÁN CHỮ ZALO / LIVE TEXT -->
+      <div id="scanTextPane" class="hidden">
+        <p class="muted small" style="margin:0 0 8px;">
+          Dán tin nhắn thu/chi nhân viên gửi Zalo hoặc chữ sao chép từ Live Text / Google Lens:
+        </p>
+        <textarea id="scanRawText" class="text-input" rows="5" placeholder="VD:&#10;22/12/2026&#10;1: coconut coffee 70&#10;1: hot chocolate 50&#10;1: banana cake 50"></textarea>
+        <button class="pill-btn primary" id="btnParseScanText" style="width:100%;">Phân tích & Tách dòng ngay</button>
+      </div>
+
+      <!-- KẾT QUẢ DUYỆT ĐỒNG NHẤT 100% VỚI GIAO DIỆN SỔ THU CHI -->
+      <div id="scanReviewWrap" class="hidden" style="margin-top:16px;">
+        <div class="section-head" style="margin:4px 0 8px;">
+          <span id="scanReviewTitle">KẾT QUẢ QUÉT</span>
+          <div style="display:flex;gap:12px;">
+            <button type="button" class="link-btn" id="btnAddMissingDraft">+ Thêm dòng</button>
+            <button type="button" class="link-btn" id="btnClearScanDrafts" style="color:var(--coral);">Xóa nháp</button>
+          </div>
+        </div>
+        <p class="muted small" style="margin:0 0 8px;">Chạm vào bất kỳ dòng nào để sửa chi tiết (tên, tiền, ngày, CK/tiền mặt) trước khi lưu:</p>
+        <div id="scanDraftList" class="tx-group scan-draft-group"></div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:16px;">
+        <button class="pill-btn tonal" data-close-modal="scanModal">Đóng</button>
+        <button class="pill-btn primary hidden" id="btnCommitScanDrafts">Lưu vào sổ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GIẢI THÍCH CÔNG THỨC CHỈ SỐ (NÚT i) -->
+  <div id="infoModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:480px;">
+      <div class="sheet-handle"></div>
+      <div class="info-modal-head">
+        <span class="info-badge-ic">i</span>
+        <h2 id="infoModalTitle">Giải thích chỉ số</h2>
+      </div>
+      <p id="infoModalDesc" class="muted" style="font-size:14px;margin:12px 0;"></p>
+      <div id="infoModalFormula" class="preview-box" style="font-weight:700;line-height:1.5;"></div>
+      <p id="infoModalWhy" class="small muted" style="margin:0 0 16px;line-height:1.5;"></p>
+      <div class="modal-actions">
+        <button class="pill-btn primary" data-close-modal="infoModal">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js?v=21"></script>
+</body>
+</html>

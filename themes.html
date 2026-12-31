@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chọn Mẫu Giao Diện — Sổ Quán Ăn AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #F5F8FA;
+      --surface: #FFFFFF;
+      --ink: #18242B;
+      --muted: #5A6B75;
+      --cyan: #22576D;
+      --cyan-deep: #184254;
+      --cyan-mid: #A8DAF2;
+      --cyan-soft: #DDF1FB;
+      --coral: #A63826;
+      --coral-mid: #F0A28C;
+      --coral-soft: #FCE4DC;
+      --line: #E2EBF0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--ground);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      padding: 28px 18px 64px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; letter-spacing: -0.03em; }
+    .sub { color: var(--muted); font-size: 14.5px; max-width: 640px; margin-top: 6px; }
+    .back-link {
+      text-decoration: none;
+      color: var(--cyan);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Logo strip */
+    .logo-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .logo-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-card strong { display: block; font-size: 14px; }
+    .logo-card span { font-size: 12px; color: var(--muted); }
+
+    /* 2x2 Template Showcase Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+    }
+    .showcase {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 28px rgba(24, 36, 43, 0.04);
+    }
+    .showcase-head {
+      padding: 20px 22px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    .showcase-head h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .showcase-head p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .ref-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-decoration: none;
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+    .preview-stage {
+      padding: 18px;
+      background: var(--ground);
+      flex: 1;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    .svg-ic { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ================= MẪU A: COPILOT / APPLE BENTO ================= */
+    .a-app { font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: column; gap: 12px; }
+    .a-hero {
+      background: linear-gradient(145deg, #1E4D62 0%, #27627B 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 20px;
+    }
+    .a-hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.85; }
+    .a-pill { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 11px; }
+    .a-val { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin: 8px 0 14px; }
+    .a-bar-track { height: 10px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+    .a-bar-fill { width: 72%; height: 100%; background: linear-gradient(90deg, #A8DAF2, #F0A28C); border-radius: 999px; }
+    .a-bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; opacity: 0.85; margin-top: 6px; }
+    .a-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .a-tile { background: #fff; border-radius: 20px; padding: 14px; }
+    .a-tile-ic { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 10px; }
+    .a-tile span { font-size: 11.5px; color: var(--muted); display: block; }
+    .a-tile strong { font-size: 16px; font-weight: 800; }
+    .a-list { background: #fff; border-radius: 22px; padding: 6px 14px; }
+    .a-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #F0F4F7; }
+    .a-row:last-child { border-bottom: 0; }
+    .a-row-l { display: flex; align-items: center; gap: 10px; }
+    .a-row-title { font-size: 13.5px; font-weight: 700; }
+    .a-row-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* ================= MẪU B: MERCURY / LINEAR FINTECH ================= */
+    .b-app {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      min-height: 330px;
+    }
+    .b-side {
+      background: #FAFBFD;
+      border-right: 1px solid var(--line);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .b-brand { font-size: 12px; font-weight: 800; color: var(--cyan); padding: 4px 8px 12px; display: flex; align-items: center; gap: 6px; }
+    .b-nav { font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px 10px; border-radius: 10px; display: flex; align-items: center; gap: 7px; }
+    .b-nav.active { background: var(--cyan-soft); color: var(--cyan); font-weight: 700; }
+    .b-main { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .b-head { display: flex; justify-content: space-between; align-items: center; }
+    .b-head h3 { font-size: 15px; font-weight: 700; }
+    .b-btn { background: var(--cyan); color: #fff; font-size: 11.5px; font-weight: 700; padding: 7px 12px; border-radius: 9px; }
+    .b-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .b-m { border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+    .b-m span { font-size: 10.5px; color: var(--muted); display: block; }
+    .b-m strong { font-size: 14px; font-weight: 700; margin-top: 2px; display: block; }
+    .b-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .b-table th { text-align: left; font-size: 10.5px; color: var(--muted); font-weight: 600; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .b-table td { padding: 9px 0; border-bottom: 1px solid #F2F5F7; }
+    .b-table td:last-child, .b-table th:last-child { text-align: right; }
+
+    /* ================= MẪU C: WISE / MONZO EXPRESSIVE ================= */
+    .c-app { font-family: 'Be Vietnam Pro', sans-serif; display: flex; flex-direction: column; gap: 12px; }
+    .c-top { background: #fff; border-radius: 26px; padding: 20px; }
+    .c-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .c-big { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink); margin: 4px 0 14px; }
+    .c-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .c-cta {
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .c-cta.cyan { background: var(--cyan); color: #fff; }
+    .c-cta.coral { background: var(--coral-soft); color: var(--coral); }
+    .c-strip {
+      display: flex;
+      gap: 8px;
+      background: var(--cyan-soft);
+      padding: 14px 16px;
+      border-radius: 22px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .c-item {
+      background: #fff;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ================= MẪU D: CRAFT / NOTION EDITORIAL ================= */
+    .d-app {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .d-header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .d-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .d-date { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+    .d-summary { display: flex; gap: 20px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+    .d-summary span { font-size: 11px; color: var(--muted); display: block; text-transform: uppercase; letter-spacing: 0.05em; }
+    .d-summary strong { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; }
+    .d-group { font-size: 11px; font-weight: 800; color: var(--cyan); letter-spacing: 0.06em; margin: 14px 0 8px; }
+    .d-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 13.5px; }
+    .d-mono { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">DESIGN GALLERY • OCEAN CYAN & CORAL-PEACH</div>
+        <h1>Chọn mẫu giao diện cho WebApp</h1>
+        <p class="sub">Cả 4 mẫu đều bỏ hoàn toàn emoji, dùng icon vector SVG đồng nhất, font tối ưu tiếng Việt và giữ nguyên bộ màu xanh Cyan – hồng cam của bạn.</p>
+      </div>
+      <a class="back-link" href="./index.html">← Về WebApp hiện tại</a>
+    </header>
+
+    <!-- 3 Đề xuất Logo gọn đẹp -->
+    <div class="logo-strip">
+      <div class="logo-card">
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="14" fill="#1E4D62"/>
+          <path d="M15 16h12a6 6 0 0 1 0 12H15V16z" stroke="#A8DAF2" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M15 28h18" stroke="#F0A28C" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="33" cy="18" r="3.5" fill="#F0A28C"/>
+        </svg>
+        <div><strong>Logo 1 — Geometric Monogram</strong><span>Tối giản, nét đều, hiện đại</span></div>
+      </div>
+      <div class="logo-card">
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="14" fill="#DDF1FB"/>
+          <rect x="12" y="12" width="14" height="24" rx="5" fill="#22576D"/>
+          <rect x="28" y="12" width="8" height="11" rx="4" fill="#F0A28C"/>
+          <rect x="28" y="25" width="8" height="11" rx="4" fill="#A8DAF2"/>
+        </svg>
+        <div><strong>Logo 2 — Bento Ledger Mark</strong><span>Hợp Mẫu A (Apple Bento)</span></div>
+      </div>
+      <div class="logo-card">
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="24" fill="#22576D"/>
+          <path d="M14 29l7-8 6 5 7-10" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="34" cy="16" r="3.5" fill="#F0A28C"/>
+        </svg>
+        <div><strong>Logo 3 — Pulse Cashflow</strong><span>Hợp Mẫu B & C (Fintech)</span></div>
+      </div>
+    </div>
+
+    <!-- 4 Mẫu Template -->
+    <div class="grid">
+      <!-- MẪU A -->
+      <article class="showcase">
+        <div class="showcase-head">
+          <div>
+            <span class="tag">KHUYÊN DÙNG CHO IPHONE & IPAD</span>
+            <h2>Mẫu A — Copilot / Apple Bento</h2>
+            <p>Plus Jakarta Sans • Phosphor Duotone • Hero Cyan đậm nổi bật</p>
+          </div>
+          <a class="ref-link" href="https://copilot.money" target="_blank" rel="noopener">Tham khảo ↗</a>
+        </div>
+        <div class="preview-stage">
+          <div class="a-app">
+            <div class="a-hero">
+              <div class="a-hero-top">
+                <span>Lãi thực chất tháng 12</span>
+                <span class="a-pill">Đã phân bổ</span>
+              </div>
+              <div class="a-val num">+24.650.000 ₫</div>
+              <div class="a-bar-track"><div class="a-bar-fill"></div></div>
+              <div class="a-bar-meta">
+                <span>Vượt hòa vốn 18/30 ngày</span>
+                <span class="num">Hòa vốn 566k/ngày</span>
+              </div>
+            </div>
+            <div class="a-bento">
+              <div class="a-tile">
+                <div class="a-tile-ic" style="background:#DDF1FB;color:#22576D">
+                  <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+                </div>
+                <span>Tổng Thu</span>
+                <strong class="num" style="color:#22576D">58.400.000 ₫</strong>
+              </div>
+              <div class="a-tile">
+                <div class="a-tile-ic" style="background:#FCE4DC;color:#A63826">
+                  <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14m0 0l6-6m-6 6l-6-6"/></svg>
+                </div>
+                <span>Chi & Phân bổ</span>
+                <strong class="num" style="color:#A63826">33.750.000 ₫</strong>
+              </div>
+            </div>
+            <div class="a-list">
+              <div class="a-row">
+                <div class="a-row-l">
+                  <div class="a-tile-ic" style="margin:0;background:#DDF1FB;color:#22576D">
+                    <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/></svg>
+                  </div>
+                  <div><div class="a-row-title">Coconut Coffee, Banana Cake</div><div class="a-row-sub">Tiền mặt • 14:20</div></div>
+                </div>
+                <strong class="num" style="color:#22576D">+120.000 ₫</strong>
+              </div>
+              <div class="a-row">
+                <div class="a-row-l">
+                  <div class="a-tile-ic" style="margin:0;background:#FCE4DC;color:#A63826">
+                    <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18"/></svg>
+                  </div>
+                  <div><div class="a-row-title">Đi chợ nguyên liệu sáng</div><div class="a-row-sub">Chuyển khoản • 07:15</div></div>
+                </div>
+                <strong class="num" style="color:#A63826">-650.000 ₫</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MẪU B -->
+      <article class="showcase">
+        <div class="showcase-head">
+          <div>
+            <span class="tag">SANG TRỌNG • TỐI ƯU IPAD & WEB</span>
+            <h2>Mẫu B — Mercury / Linear Fintech</h2>
+            <p>Be Vietnam Pro • Lucide 1.75px • Viền mảnh, Sidebar trái</p>
+          </div>
+          <a class="ref-link" href="https://mercury.com" target="_blank" rel="noopener">Tham khảo ↗</a>
+        </div>
+        <div class="preview-stage">
+          <div class="b-app">
+            <aside class="b-side">
+              <div class="b-brand">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 15l3-4 3 2 3-5"/></svg>
+                Sổ Quán
+              </div>
+              <div class="b-nav active">Sổ thu chi</div>
+              <div class="b-nav">Biểu đồ</div>
+              <div class="b-nav">Chi cố định</div>
+              <div class="b-nav">Drive Sync</div>
+            </aside>
+            <div class="b-main">
+              <div class="b-head">
+                <h3>Tổng quan T12/2026</h3>
+                <span class="b-btn">+ Ghi mới</span>
+              </div>
+              <div class="b-metrics">
+                <div class="b-m"><span>Doanh thu</span><strong class="num" style="color:#22576D">58,4tr</strong></div>
+                <div class="b-m"><span>Chi phân bổ</span><strong class="num" style="color:#A63826">33,7tr</strong></div>
+                <div class="b-m"><span>Lãi ròng</span><strong class="num">+24,6tr</strong></div>
+              </div>
+              <table class="b-table">
+                <thead><tr><th>Diễn giải</th><th>Loại</th><th>Số tiền</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Coconut Coffee</strong></td><td style="color:#5A6B75">Tại quán</td><td class="num" style="color:#22576D;font-weight:700">+70.000 ₫</td></tr>
+                  <tr><td><strong>Phòng Homestay</strong></td><td style="color:#5A6B75">Lưu trú</td><td class="num" style="color:#22576D;font-weight:700">+850.000 ₫</td></tr>
+                  <tr><td><strong>Đi chợ sáng</strong></td><td style="color:#5A6B75">Nguyên liệu</td><td class="num" style="color:#A63826;font-weight:700">-650.000 ₫</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MẪU C -->
+      <article class="showcase">
+        <div class="showcase-head">
+          <div>
+            <span class="tag">DỄ BẤM 1 TAY CHO NGƯỜI LOW-TECH</span>
+            <h2>Mẫu C — Wise / Monzo Expressive</h2>
+            <p>Be Vietnam Pro Bold • Nút Pill lớn • Số to rõ ràng</p>
+          </div>
+          <a class="ref-link" href="https://wise.design" target="_blank" rel="noopener">Tham khảo ↗</a>
+        </div>
+        <div class="preview-stage">
+          <div class="c-app">
+            <div class="c-top">
+              <div class="c-label">LÃI THỰC CHẤT THÁNG 12</div>
+              <div class="c-big num">24.650.000 ₫</div>
+              <div class="c-actions">
+                <div class="c-cta cyan">+ Ghi Thu</div>
+                <div class="c-cta coral">− Ghi Chi</div>
+              </div>
+            </div>
+            <div class="c-strip">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:#22576D">ĐIỂM HÒA VỐN NGÀY</div>
+                <strong class="num" style="font-size:17px;color:#18242B">566.000 ₫ / ngày</strong>
+              </div>
+              <span style="background:#22576D;color:#fff;font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:999px">Đạt 138%</span>
+            </div>
+            <div class="c-item">
+              <div><strong>Cinnamon Rolls & Salt Coffee</strong><div style="font-size:12px;color:#5A6B75">Hôm nay • Tiền mặt</div></div>
+              <strong class="num" style="font-size:16px;color:#22576D">+110.000 ₫</strong>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MẪU D -->
+      <article class="showcase">
+        <div class="showcase-head">
+          <div>
+            <span class="tag">SIÊU THOÁNG • CHUẨN SỔ KẾ TOÁN</span>
+            <h2>Mẫu D — Craft / Notion Editorial</h2>
+            <p>Plus Jakarta Sans + JetBrains Mono • Tập trung vào bảng sổ</p>
+          </div>
+          <a class="ref-link" href="https://www.craft.do" target="_blank" rel="noopener">Tham khảo ↗</a>
+        </div>
+        <div class="preview-stage">
+          <div class="d-app">
+            <div class="d-header">
+              <div class="d-title">Sổ Thu Chi Quán</div>
+              <div class="d-date">THÁNG 12 / 2026</div>
+            </div>
+            <div class="d-summary">
+              <div><span>Thu</span><strong style="color:#22576D">58.400k</strong></div>
+              <div><span>Chi phân bổ</span><strong style="color:#A63826">33.750k</strong></div>
+              <div><span>Lãi ròng</span><strong>+24.650k</strong></div>
+            </div>
+            <div class="d-group">NGÀY 30/12/2026</div>
+            <div class="d-row"><span>Coconut Coffee (×2)</span><span class="d-mono" style="color:#22576D">+140.000 ₫</span></div>
+            <div class="d-row"><span>Tiền phòng Homestay</span><span class="d-mono" style="color:#22576D">+850.000 ₫</span></div>
+            <div class="d-row"><span>Đi chợ nguyên liệu</span><span class="d-mono" style="color:#A63826">-650.000 ₫</span></div>
+            <div class="d-group">NGÀY 29/12/2026</div>
+            <div class="d-row"><span>Cinnamon Rolls & Egg Coffee</span><span class="d-mono" style="color:#22576D">+110.000 ₫</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</body>
+</html>
